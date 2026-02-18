@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SITA – Sistem Informasi Tata Usaha Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0D1B2A;
+    --navy-light: #1B2E45;
+    --teal: #00C9A7;
+    --gold: #F4C542;
+    --white: #F8FAFF;
+    --gray: #8A9BB0;
+    --danger: #E94560;
+    --success: #2ECC71;
+    --warning: #F39C12;
+    --orange: #F97316;
+    --purple: #A78BFA;
+    --blue: #60A5FA;
+  }
+  body { font-family: 'Sora', sans-serif; background: var(--navy); color: var(--white); min-height: 100vh; }
+  /* LAYOUT */
+  #app { display: flex; min-height: 100vh; }
+  #sidebar {
+    width: 240px; background: var(--navy-light); border-right: 1px solid rgba(0,201,167,0.15);
+    display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 100; overflow: hidden;
+  }
+  .logo-box { padding: 22px 20px 14px; border-bottom: 1px solid rgba(0,201,167,0.15); }
+  .logo-title { font-size: 20px; font-weight: 800; color: var(--teal); letter-spacing: 1px; }
+  .logo-sub { font-size: 9px; color: var(--gray); margin-top: 3px; letter-spacing: 2px; text-transform: uppercase; }
+  #nav { flex: 1; padding: 14px 10px; overflow-y: auto; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
+    margin-bottom: 3px; cursor: pointer; color: var(--gray); font-size: 13px; font-weight: 400;
+    transition: all 0.2s; border: 1px solid transparent; user-select: none;
+  }
+  .nav-item:hover { background: rgba(0,201,167,0.08); color: var(--white); }
+  .nav-item.active { background: rgba(0,201,167,0.15); color: var(--teal); font-weight: 700; border-color: rgba(0,201,167,0.3); }
+  .nav-icon { font-size: 16px; width: 22px; text-align: center; }
+  .sidebar-footer { padding: 14px 20px; border-top: 1px solid rgba(0,201,167,0.1); font-size: 11px; color: var(--gray); }
+  .sidebar-footer strong { color: var(--teal); display: block; margin-bottom: 2px; }
+  #main { margin-left: 240px; flex: 1; padding: 24px 28px; overflow-y: auto; min-height: 100vh; }
+  /* PAGES */
+  .page { display: none; } .page.active { display: block; }
+  /* HEADER */
+  .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+  .page-title { font-size: 22px; font-weight: 800; }
+  .page-sub { font-size: 12px; color: var(--gray); margin-top: 3px; }
+  /* STATS */
+  .stats-row { display: flex; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
+  .stat-card { background: var(--navy-light); border-radius: 12px; padding: 16px; border: 1px solid rgba(0,201,167,0.1); flex: 1; min-width: 130px; }
+  .stat-icon { font-size: 22px; }
+  .stat-num { font-size: 28px; font-weight: 800; margin: 6px 0 2px; }
+  .stat-label { font-size: 10px; color: var(--gray); text-transform: uppercase; letter-spacing: 1px; }
+  /* CARD / TABLE */
+  .card { background: var(--navy-light); border-radius: 13px; padding: 18px; border: 1px solid rgba(0,201,167,0.1); margin-bottom: 18px; }
+  .card-title { font-size: 13px; font-weight: 700; margin-bottom: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: 9px 12px; font-size: 10px; color: var(--gray); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; border-bottom: 1px solid rgba(0,201,167,0.15); white-space: nowrap; }
+  td { padding: 11px 12px; font-size: 12px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+  .empty-row { text-align: center; padding: 32px !important; color: var(--gray); font-size: 13px; }
+  /* BADGE */
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+  /* BUTTONS */
+  .btn { padding: 9px 16px; border-radius: 8px; border: none; cursor: pointer; font-family: 'Sora', sans-serif; font-weight: 700; font-size: 12px; transition: all 0.18s; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-primary { background: var(--teal); color: var(--navy); }
+  .btn-primary:hover { background: #00b899; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #d03050; }
+  .btn-gold { background: var(--gold); color: var(--navy); }
+  .btn-ghost { background: rgba(255,255,255,0.08); color: var(--white); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.14); }
+  .btn-orange { background: var(--orange); color: #fff; }
+  .btn-sm { padding: 4px 10px; font-size: 11px; }
+  /* FILTERS/TABS */
+  .filter-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+  .tab-bar { display: flex; gap: 0; margin-bottom: 18px; background: var(--navy-light); border-radius: 11px; padding: 4px; width: fit-content; border: 1px solid rgba(0,201,167,0.15); }
+  .tab-btn { padding: 8px 18px; border-radius: 8px; border: none; cursor: pointer; font-family: 'Sora', sans-serif; font-weight: 700; font-size: 13px; transition: all 0.2s; display: flex; align-items: center; gap: 8px; background: transparent; color: var(--gray); }
+  .tab-btn.active-teal { background: var(--teal); color: var(--navy); }
+  .tab-btn.active-orange { background: var(--orange); color: #fff; }
+  .tab-count { background: rgba(255,255,255,0.15); border-radius: 20px; padding: 1px 8px; font-size: 10px; }
+  /* FORM / MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 999; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal-box { background: var(--navy-light); border-radius: 15px; padding: 26px; width: 480px; max-width: 94vw; border: 1px solid rgba(0,201,167,0.2); max-height: 88vh; overflow-y: auto; }
+  .modal-title { font-size: 15px; font-weight: 800; margin-bottom: 18px; }
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 11px; color: var(--gray); margin-bottom: 5px; display: block; font-weight: 700; letter-spacing: 0.5px; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; padding: 9px 13px; border-radius: 8px; border: 1px solid rgba(0,201,167,0.25);
+    background: rgba(255,255,255,0.05); color: var(--white); font-family: 'Sora', sans-serif;
+    font-size: 12px; outline: none; transition: border 0.2s;
+  }
+  .form-input:focus, .form-select:focus { border-color: var(--teal); }
+  .form-select { background: var(--navy-light); }
+  .form-textarea { resize: vertical; min-height: 68px; }
+  .form-hint { font-size: 10px; margin-top: 4px; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; }
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 26px; right: 26px; background: var(--teal); color: var(--navy);
+    padding: 11px 20px; border-radius: 10px; font-weight: 700; font-size: 12px; z-index: 9999;
+    box-shadow: 0 8px 32px rgba(0,201,167,0.4); display: none; transition: opacity 0.3s;
+  }
+  /* PEGAWAI CARDS */
+  .pegawai-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(248px, 1fr)); gap: 14px; }
+  .pegawai-card { background: var(--navy-light); border-radius: 12px; padding: 16px; border: 1px solid rgba(0,201,167,0.1); }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; flex-shrink: 0; }
+  .pegawai-info { border-top: 1px solid rgba(255,255,255,0.06); padding-top: 10px; font-size: 11px; color: var(--gray); display: flex; flex-direction: column; gap: 3px; margin-top: 10px; }
+  /* AGENDA */
+  .agenda-list { display: flex; flex-direction: column; gap: 10px; }
+  .agenda-item { background: var(--navy-light); border-radius: 12px; padding: 14px 16px; border: 1px solid rgba(0,201,167,0.1); display: flex; gap: 14px; align-items: center; }
+  .agenda-date-box { background: rgba(0,201,167,0.12); border-radius: 10px; padding: 8px 12px; text-align: center; min-width: 50px; }
+  /* INFO BANNER */
+  .info-banner { border-radius: 10px; padding: 11px 15px; margin-bottom: 14px; font-size: 12px; display: flex; align-items: flex-start; gap: 8px; }
+  /* BACKUP/RESTORE */
+  .backup-box { background: var(--navy-light); border-radius: 12px; padding: 20px; border: 1px solid rgba(0,201,167,0.1); }
+  /* SEARCH */
+  .search-input { max-width: 280px; }
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: rgba(0,201,167,0.3); border-radius: 5px; }
+  /* RESPONSIVE */
+  @media(max-width:768px){
+    #sidebar { width: 56px; }
+    #main { margin-left: 56px; padding: 16px; }
+    .nav-item span:not(.nav-icon) { display: none; }
+    .logo-sub, .sidebar-footer { display: none; }
+    .logo-title { font-size: 14px; }
+    .grid2 { grid-template-columns: 1fr; }
+    .stats-row .stat-card { min-width: 100px; }
+    table { font-size: 11px; }
+  }
+  @media print {
+    #sidebar { display: none; }
+    #main { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="logo-box">
+      <div class="logo-title">🏛️ SITA</div>
+      <div class="logo-sub">Sistem Informasi Tata Usaha</div>
+    </div>
+    <div id="nav">
+      <div class="nav-item active" onclick="gotoPage('dashboard')"><span class="nav-icon">🏠</span><span>Dashboard</span></div>
+      <div class="nav-item" onclick="gotoPage('surat')"><span class="nav-icon">📨</span><span>Surat Masuk/Keluar</span></div>
+      <div class="nav-item" onclick="gotoPage('arsip')"><span class="nav-icon">🗂️</span><span>Arsip Digital</span></div>
+      <div class="nav-item" onclick="gotoPage('inventaris')"><span class="nav-icon">📦</span><span>Inventaris & Aset</span></div>
+      <div class="nav-item" onclick="gotoPage('logistik')"><span class="nav-icon">🛒</span><span>Logistik & ATK</span></div>
+      <div class="nav-item" onclick="gotoPage('agenda')"><span class="nav-icon">📅</span><span>Agenda & Kalender</span></div>
+      <div class="nav-item" onclick="gotoPage('pegawai')"><span class="nav-icon">👥</span><span>Data Pegawai</span></div>
+      <div class="nav-item" onclick="gotoPage('backup')"><span class="nav-icon">💾</span><span>Backup & Restore</span></div>
+    </div>
+    <div class="sidebar-footer">
+      <strong>💾 Data Tersimpan Lokal</strong>
+      Bisa dipakai semua staf<br>
+      <span style="margin-top:5px;display:block;">v1.0 · SITA Digital © 2025</span>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div id="main">
+
+    <!-- ======== DASHBOARD ======== -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard SITA</div>
+          <div class="page-sub" id="tanggal-hari-ini"></div>
+        </div>
+        <div style="background:rgba(0,201,167,0.1);border:1px solid rgba(0,201,167,0.3);border-radius:10px;padding:7px 14px;font-size:12px;color:var(--teal);font-weight:700;">🟢 Sistem Aktif</div>
+      </div>
+      <div class="stats-row" id="dashboard-stats"></div>
+      <div class="grid2">
+        <div class="card"><div class="card-title">📨 Surat Terbaru</div><div id="dash-surat-list"></div></div>
+        <div class="card"><div class="card-title">📅 Agenda Mendatang</div><div id="dash-agenda-list"></div></div>
+      </div>
+    </div>
+
+    <!-- ======== SURAT ======== -->
+    <div id="page-surat" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">📨 Persuratan Kantor</div>
+          <div class="page-sub">Kelola surat masuk, keluar &amp; surat mundur secara digital</div>
+        </div>
+        <button class="btn btn-primary" onclick="openSuratModal()">+ Tambah Surat</button>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-btn active-teal" id="tab-biasa" onclick="switchSuratTab('biasa')">📨 Surat Masuk &amp; Keluar <span class="tab-count" id="count-biasa">0</span></button>
+        <button class="tab-btn" id="tab-mundur" onclick="switchSuratTab('mundur')">🔙 Surat Mundur <span class="tab-count" id="count-mundur">0</span></button>
+      </div>
+      <div id="mundur-banner" class="info-banner" style="background:rgba(249,115,22,0.1);border:1px solid rgba(249,115,22,0.3);color:var(--orange);display:none;">
+        🔙 <div><strong>Surat Mundur</strong> adalah surat yang tanggalnya dibuat lebih awal dari tanggal sebenarnya (backdated). Modul ini mencatat surat masuk maupun keluar yang berstatus mundur beserta alasannya.</div>
+      </div>
+      <div class="filter-row" id="surat-filter-row">
+        <button class="btn btn-primary btn-sm" id="sf-semua" onclick="setSuratFilter('semua')">Semua</button>
+        <button class="btn btn-ghost btn-sm" id="sf-masuk" onclick="setSuratFilter('masuk')">📥 Masuk</button>
+        <button class="btn btn-ghost btn-sm" id="sf-keluar" onclick="setSuratFilter('keluar')">📤 Keluar</button>
+        <span id="surat-count-label" style="font-size:11px;color:var(--gray);margin-left:auto;"></span>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <table>
+          <thead><tr>
+            <th>No. Surat</th><th>Perihal</th><th>Dari/Kepada</th><th>Tanggal</th>
+            <th id="surat-col5-head">Status</th><th>Jenis</th><th id="surat-col7-head">Disposisi</th><th>Aksi</th>
+          </tr></thead>
+          <tbody id="surat-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ======== ARSIP ======== -->
+    <div id="page-arsip" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">🗂️ Arsip Digital</div>
+          <div class="page-sub">Dokumen tersimpan aman &amp; mudah ditemukan</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-arsip')">+ Tambah Arsip</button>
+      </div>
+      <div class="filter-row">
+        <input class="form-input search-input" type="text" placeholder="🔍 Cari nama / kode arsip..." oninput="renderArsip()" id="arsip-search">
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <table>
+          <thead><tr><th>Kode</th><th>Nama Dokumen</th><th>Kategori</th><th>Tanggal</th><th>Lokasi</th><th>Keterangan</th><th>Aksi</th></tr></thead>
+          <tbody id="arsip-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ======== INVENTARIS ======== -->
+    <div id="page-inventaris" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">📦 Inventaris &amp; Aset</div>
+          <div class="page-sub">Pantau seluruh aset dan peminjaman kantor</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-inventaris')">+ Tambah Aset</button>
+      </div>
+      <div class="stats-row" id="inv-stats"></div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <table>
+          <thead><tr><th>Kode</th><th>Nama Aset</th><th>Jumlah</th><th>Kondisi</th><th>Lokasi</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="inv-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ======== LOGISTIK ======== -->
+    <div id="page-logistik" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">🛒 Logistik &amp; ATK</div>
+          <div class="page-sub">Pengajuan &amp; persetujuan kebutuhan kantor</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-logistik')">+ Ajukan ATK</button>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <table>
+          <thead><tr><th>Barang</th><th>Jumlah</th><th>Pengaju</th><th>Keperluan</th><th>Tanggal</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="logistik-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ======== AGENDA ======== -->
+    <div id="page-agenda" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">📅 Agenda &amp; Kalender</div>
+          <div class="page-sub">Jadwal kegiatan &amp; pengingat otomatis</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-agenda')">+ Tambah Agenda</button>
+      </div>
+      <div class="agenda-list" id="agenda-list"></div>
+    </div>
+
+    <!-- ======== PEGAWAI ======== -->
+    <div id="page-pegawai" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">👥 Data Pegawai</div>
+          <div class="page-sub">Direktori seluruh staf kantor</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-pegawai')">+ Tambah Pegawai</button>
+      </div>
+      <div class="filter-row">
+        <input class="form-input search-input" type="text" placeholder="🔍 Cari nama / NIP..." oninput="renderPegawai()" id="pegawai-search">
+      </div>
+      <div class="pegawai-grid" id="pegawai-grid"></div>
+    </div>
+
+    <!-- ======== BACKUP ======== -->
+    <div id="page-backup" class="page">
+      <div class="page-header">
+        <div>
+          <div class="page-title">💾 Backup &amp; Restore</div>
+          <div class="page-sub">Ekspor dan impor seluruh data SITA</div>
+        </div>
+      </div>
+      <div class="grid2" style="max-width:700px;">
+        <div class="backup-box">
+          <div style="font-size:32px;margin-bottom:10px;">📤</div>
+          <div style="font-weight:800;font-size:15px;margin-bottom:8px;">Backup Data</div>
+          <div style="font-size:12px;color:var(--gray);margin-bottom:16px;">Download semua data SITA sebagai file JSON. Simpan di tempat aman untuk cadangan.</div>
+          <button class="btn btn-primary" onclick="backupData()">⬇️ Download Backup</button>
+        </div>
+        <div class="backup-box">
+          <div style="font-size:32px;margin-bottom:10px;">📥</div>
+          <div style="font-weight:800;font-size:15px;margin-bottom:8px;">Restore Data</div>
+          <div style="font-size:12px;color:var(--gray);margin-bottom:16px;">Pulihkan data dari file backup JSON. <strong style="color:var(--danger);">Peringatan: akan menimpa data saat ini!</strong></div>
+          <input type="file" id="restore-file" accept=".json" style="display:none;" onchange="restoreData(event)">
+          <button class="btn btn-gold" onclick="document.getElementById('restore-file').click()">📂 Pilih File Backup</button>
+        </div>
+      </div>
+      <div class="backup-box" style="margin-top:18px;max-width:700px;">
+        <div style="font-size:32px;margin-bottom:10px;">📊</div>
+        <div style="font-weight:800;font-size:15px;margin-bottom:8px;">Export ke Excel (CSV)</div>
+        <div style="font-size:12px;color:var(--gray);margin-bottom:16px;">Export data per modul ke file CSV yang bisa dibuka di Excel / Google Sheets.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="exportCSV('surat')">📨 Surat</button>
+          <button class="btn btn-ghost btn-sm" onclick="exportCSV('arsip')">🗂️ Arsip</button>
+          <button class="btn btn-ghost btn-sm" onclick="exportCSV('inventaris')">📦 Inventaris</button>
+          <button class="btn btn-ghost btn-sm" onclick="exportCSV('logistik')">🛒 Logistik</button>
+          <button class="btn btn-ghost btn-sm" onclick="exportCSV('agenda')">📅 Agenda</button>
+          <button class="btn btn-ghost btn-sm" onclick="exportCSV('pegawai')">👥 Pegawai</button>
+        </div>
+      </div>
+      <div class="backup-box" style="margin-top:18px;max-width:700px;border-color:rgba(233,69,96,0.3);">
+        <div style="font-size:32px;margin-bottom:10px;">🗑️</div>
+        <div style="font-weight:800;font-size:15px;margin-bottom:8px;color:var(--danger);">Reset Data</div>
+        <div style="font-size:12px;color:var(--gray);margin-bottom:16px;">Hapus seluruh data SITA. Tidak bisa dibatalkan. Pastikan sudah backup terlebih dahulu.</div>
+        <button class="btn btn-danger" onclick="resetAllData()">⚠️ Reset Semua Data</button>
+      </div>
+    </div>
+
+  </div><!-- end #main -->
+</div><!-- end #app -->
+
+<!-- TOAST -->
+<div id="toast">✓ Berhasil disimpan!</div>
+
+<!-- ========== MODALS ========== -->
+
+<!-- MODAL SURAT -->
+<div class="modal-overlay" id="modal-surat">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-surat-title">📨 Tambah Surat Baru</div>
+    <div id="modal-surat-hint" style="font-size:11px;color:var(--orange);margin-bottom:14px;display:none;">
+      Isi tanggal mundur = tanggal yang tertera di surat (tanggal yang lebih lama dari tanggal diterima)
+    </div>
+    <div class="form-group">
+      <label class="form-label">Jenis Surat</label>
+      <select class="form-select" id="s-jenis">
+        <option value="masuk">📥 Masuk</option>
+        <option value="keluar">📤 Keluar</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Nomor Surat</label><input class="form-input" id="s-nomor" placeholder="001/TU/2025"></div>
+    <div class="form-group"><label class="form-label">Perihal</label><input class="form-input" id="s-perihal" placeholder="Perihal surat..."></div>
+    <div class="form-group"><label class="form-label">Dari</label><input class="form-input" id="s-dari" placeholder="Nama pengirim"></div>
+    <div class="form-group"><label class="form-label">Kepada</label><input class="form-input" id="s-kepada" placeholder="Nama penerima / tujuan"></div>
+    <div class="form-group"><label class="form-label">Tanggal Diterima / Dibuat</label><input class="form-input" type="date" id="s-tanggal"></div>
+    <!-- Field surat biasa -->
+    <div id="field-biasa">
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-select" id="s-status">
+          <option>Baru</option><option>Proses</option><option>Disposisi</option><option>Selesai</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Catatan Disposisi</label><input class="form-input" id="s-disposisi" placeholder="Catatan disposisi..."></div>
+    </div>
+    <!-- Field surat mundur -->
+    <div id="field-mundur" style="display:none;">
+      <div class="form-group">
+        <label class="form-label">📅 Tanggal Mundur (Tanggal di Surat)</label>
+        <input class="form-input" type="date" id="s-tanggal-mundur" style="border-color:rgba(249,115,22,0.5);">
+        <div class="form-hint" style="color:var(--orange);">⚠️ Tanggal ini harus lebih lama dari tanggal diterima</div>
+      </div>
+      <div class="form-group"><label class="form-label">Alasan Surat Mundur</label><input class="form-input" id="s-alasan" style="border-color:rgba(249,115,22,0.5);" placeholder="Contoh: Keterlambatan administrasi, koreksi data..."></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-surat')">Batal</button>
+      <button class="btn" id="btn-save-surat" onclick="saveSurat()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ARSIP -->
+<div class="modal-overlay" id="modal-arsip">
+  <div class="modal-box">
+    <div class="modal-title">🗂️ Tambah Arsip Baru</div>
+    <div class="form-group"><label class="form-label">Kode Arsip</label><input class="form-input" id="a-kode" placeholder="ARV/2025/001"></div>
+    <div class="form-group"><label class="form-label">Nama Dokumen</label><input class="form-input" id="a-nama" placeholder="Nama dokumen"></div>
+    <div class="form-group">
+      <label class="form-label">Kategori</label>
+      <select class="form-select" id="a-kategori">
+        <option>SK</option><option>Laporan</option><option>Kontrak</option><option>Berkas Kepegawaian</option><option>Keuangan</option><option>Lainnya</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Tanggal Dokumen</label><input class="form-input" type="date" id="a-tanggal"></div>
+    <div class="form-group">
+      <label class="form-label">Lokasi Penyimpanan</label>
+      <select class="form-select" id="a-lokasi">
+        <option>Server A</option><option>Server B</option><option>Cloud Drive</option><option>Lemari 1</option><option>Lemari 2</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Keterangan</label><input class="form-input" id="a-ket" placeholder="Keterangan tambahan..."></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-arsip')">Batal</button>
+      <button class="btn btn-primary" onclick="saveArsip()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL INVENTARIS -->
+<div class="modal-overlay" id="modal-inventaris">
+  <div class="modal-box">
+    <div class="modal-title">📦 Tambah Aset Baru</div>
+    <div class="form-group"><label class="form-label">Kode Aset</label><input class="form-input" id="i-kode" placeholder="INV/2025/001"></div>
+    <div class="form-group"><label class="form-label">Nama Aset</label><input class="form-input" id="i-nama" placeholder="Nama aset/barang"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-group"><label class="form-label">Jumlah</label><input class="form-input" type="number" id="i-jumlah" value="1" min="1"></div>
+      <div class="form-group"><label class="form-label">Satuan</label>
+        <select class="form-select" id="i-satuan"><option>Unit</option><option>Buah</option><option>Set</option><option>Rim</option><option>Lusin</option><option>Kotak</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Kondisi</label>
+      <select class="form-select" id="i-kondisi"><option>Baik</option><option>Cukup Baik</option><option>Rusak Ringan</option><option>Rusak</option></select>
+    </div>
+    <div class="form-group"><label class="form-label">Lokasi / Ruangan</label><input class="form-input" id="i-lokasi" placeholder="Ruangan / lantai"></div>
+    <div class="form-group"><label class="form-label">Tanggal Pembelian</label><input class="form-input" type="date" id="i-tgl"></div>
+    <div class="form-group"><label class="form-label">Keterangan</label><input class="form-input" id="i-ket" placeholder="Catatan tambahan"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-inventaris')">Batal</button>
+      <button class="btn btn-primary" onclick="saveInventaris()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL LOGISTIK -->
+<div class="modal-overlay" id="modal-logistik">
+  <div class="modal-box">
+    <div class="modal-title">🛒 Pengajuan ATK / Logistik</div>
+    <div class="form-group"><label class="form-label">Nama Barang</label><input class="form-input" id="l-barang" placeholder="Kertas A4, Tinta Printer, dll"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-group"><label class="form-label">Jumlah</label><input class="form-input" type="number" id="l-jumlah" value="1" min="1"></div>
+      <div class="form-group"><label class="form-label">Satuan</label>
+        <select class="form-select" id="l-satuan"><option>Rim</option><option>Buah</option><option>Kotak</option><option>Pack</option><option>Lusin</option><option>Roll</option><option>Botol</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Nama Pengaju</label><input class="form-input" id="l-pengaju" placeholder="Nama staf pengaju"></div>
+    <div class="form-group"><label class="form-label">Keperluan / Keterangan</label><input class="form-input" id="l-ket" placeholder="Keperluan pengajuan"></div>
+    <div class="form-group"><label class="form-label">Tanggal Pengajuan</label><input class="form-input" type="date" id="l-tanggal"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-logistik')">Batal</button>
+      <button class="btn btn-primary" onclick="saveLogistik()">Ajukan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AGENDA -->
+<div class="modal-overlay" id="modal-agenda">
+  <div class="modal-box">
+    <div class="modal-title">📅 Tambah Agenda Baru</div>
+    <div class="form-group"><label class="form-label">Judul Agenda</label><input class="form-input" id="ag-judul" placeholder="Nama kegiatan / rapat"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-group"><label class="form-label">Tanggal</label><input class="form-input" type="date" id="ag-tanggal"></div>
+      <div class="form-group"><label class="form-label">Waktu</label><input class="form-input" type="time" id="ag-waktu" value="08:00"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Lokasi / Ruangan</label><input class="form-input" id="ag-lokasi" placeholder="Ruangan / tempat"></div>
+    <div class="form-group"><label class="form-label">Peserta / Divisi</label><input class="form-input" id="ag-peserta" placeholder="Nama peserta / divisi"></div>
+    <div class="form-group"><label class="form-label">Prioritas</label>
+      <select class="form-select" id="ag-prioritas"><option>Normal</option><option>Penting</option><option>Mendesak</option></select>
+    </div>
+    <div class="form-group"><label class="form-label">Keterangan</label><input class="form-input" id="ag-ket" placeholder="Catatan tambahan..."></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-agenda')">Batal</button>
+      <button class="btn btn-primary" onclick="saveAgenda()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PEGAWAI -->
+<div class="modal-overlay" id="modal-pegawai">
+  <div class="modal-box">
+    <div class="modal-title">👥 Tambah Data Pegawai</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="form-group"><label class="form-label">NIP</label><input class="form-input" id="p-nip" placeholder="Nomor Induk Pegawai"></div>
+      <div class="form-group"><label class="form-label">Status</label>
+        <select class="form-select" id="p-status"><option>Aktif</option><option>Non-Aktif</option><option>Cuti</option><option>Pensiun</option></select>
+      </div>
+    </div>
+    <div class="form-group"><label class="form-label">Nama Lengkap</label><input class="form-input" id="p-nama" placeholder="Nama pegawai"></div>
+    <div class="form-group"><label class="form-label">Jabatan</label><input class="form-input" id="p-jabatan" placeholder="Jabatan / posisi"></div>
+    <div class="form-group"><label class="form-label">Divisi / Bagian</label><input class="form-input" id="p-divisi" placeholder="Nama divisi/bagian"></div>
+    <div class="form-group"><label class="form-label">Email</label><input class="form-input" type="email" id="p-email" placeholder="email@kantor.go.id"></div>
+    <div class="form-group"><label class="form-label">No. Telepon</label><input class="form-input" id="p-telp" placeholder="08xxxxxxxxxx"></div>
+    <div class="form-group"><label class="form-label">Tanggal Masuk</label><input class="form-input" type="date" id="p-tgl"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-pegawai')">Batal</button>
+      <button class="btn btn-primary" onclick="savePegawai()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  SITA - Sistem Informasi Tata Usaha Digital
+//  Standalone HTML - Data disimpan di localStorage browser
+//  Bisa dipakai semua staf di komputer masing-masing
+// ============================================================
+
+const DIVISI_COLORS = ["#00C9A7","#F4C542","#A78BFA","#F97316","#E94560","#34D399","#60A5FA","#F87171"];
+
+// ── DATA STORE ─────────────────────────────────────────────
+let DB = {
+  surat: [], arsip: [], inventaris: [], logistik: [], agenda: [], pegawai: []
+};
+
+function loadDB() {
+  try {
+    const saved = localStorage.getItem('sita_db');
+    if (saved) DB = JSON.parse(saved);
+  } catch(e) {}
+}
+function saveDB() {
+  localStorage.setItem('sita_db', JSON.stringify(DB));
+}
+function genId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+}
+function fmtDate(iso) {
+  if (!iso) return '–';
+  try {
+    return new Date(iso).toLocaleDateString('id-ID', {day:'2-digit', month:'short', year:'numeric'});
+  } catch { return iso; }
+}
+function today() { return new Date().toISOString().slice(0,10); }
+
+// ── TOAST ──────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = '✓ ' + msg;
+  t.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display='none'; }, 2800);
+}
+
+// ── NAVIGATION ─────────────────────────────────────────────
+function gotoPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  const items = document.querySelectorAll('.nav-item');
+  items.forEach(item => {
+    if (item.getAttribute('onclick') && item.getAttribute('onclick').includes("'" + id + "'")) item.classList.add('active');
+  });
+  renderPage(id);
+}
+function renderPage(id) {
+  if (id==='dashboard') renderDashboard();
+  else if (id==='surat') renderSurat();
+  else if (id==='arsip') renderArsip();
+  else if (id==='inventaris') renderInventaris();
+  else if (id==='logistik') renderLogistik();
+  else if (id==='agenda') renderAgenda();
+  else if (id==='pegawai') renderPegawai();
+}
+
+// ── MODAL HELPERS ──────────────────────────────────────────
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ── BADGE HELPER ──────────────────────────────────────────
+function badge(text, color) {
+  return `<span class="badge" style="background:${color}22;color:${color};border:1px solid ${color}44;">${text}</span>`;
+}
+
+// ============================================================
+//  DASHBOARD
+// ============================================================
+function renderDashboard() {
+  document.getElementById('tanggal-hari-ini').textContent =
+    'Selamat datang — ' + new Date().toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+  const s = DB.surat;
+  const stats = [
+    { label:'Surat Masuk',  val: s.filter(x=>x.jenis==='masuk'&&x.kategori!=='mundur').length, color:'#00C9A7', icon:'📥' },
+    { label:'Surat Keluar', val: s.filter(x=>x.jenis==='keluar'&&x.kategori!=='mundur').length, color:'#F4C542', icon:'📤' },
+    { label:'Surat Mundur', val: s.filter(x=>x.kategori==='mundur').length, color:'#F97316', icon:'🔙' },
+    { label:'Total Arsip',  val: DB.arsip.length, color:'#A78BFA', icon:'🗂️' },
+    { label:'Aset Kantor',  val: DB.inventaris.length, color:'#60A5FA', icon:'📦' },
+    { label:'Total Pegawai',val: DB.pegawai.length, color:'#34D399', icon:'👥' },
+  ];
+  document.getElementById('dashboard-stats').innerHTML = stats.map(s =>
+    `<div class="stat-card" style="border-top:3px solid ${s.color};">
+      <div class="stat-icon">${s.icon}</div>
+      <div class="stat-num" style="color:${s.color};">${s.val}</div>
+      <div class="stat-label">${s.label}</div>
+    </div>`
+  ).join('');
+
+  const recent = [...DB.surat].slice(-6).reverse();
+  document.getElementById('dash-surat-list').innerHTML = recent.length === 0
+    ? '<div style="color:var(--gray);font-size:12px;">Belum ada surat</div>'
+    : recent.map(s => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:12px;">
+        <div><div style="font-weight:700;">${(s.perihal||'').slice(0,32)}</div><div style="color:var(--gray);font-size:10px;">${fmtDate(s.tanggal)}</div></div>
+        ${s.kategori==='mundur' ? badge('🔙 mundur','#F97316') : badge(s.jenis, s.jenis==='masuk'?'#00C9A7':'#F4C542')}
+      </div>`).join('');
+
+  const agendaMendatang = DB.agenda.filter(a=>a.tanggal >= today()).sort((a,b)=>a.tanggal.localeCompare(b.tanggal)).slice(0,5);
+  document.getElementById('dash-agenda-list').innerHTML = agendaMendatang.length === 0
+    ? '<div style="color:var(--gray);font-size:12px;">Tidak ada agenda mendatang</div>'
+    : agendaMendatang.map(a => {
+        const d = new Date(a.tanggal);
+        return `<div style="display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+          <div style="background:rgba(0,201,167,0.12);border-radius:8px;padding:6px 10px;text-align:center;min-width:44px;">
+            <div style="font-size:18px;font-weight:800;color:var(--teal);">${d.getDate()}</div>
+            <div style="font-size:10px;color:var(--gray);">${d.toLocaleDateString('id-ID',{month:'short'})}</div>
+          </div>
+          <div><div style="font-weight:700;font-size:12px;">${a.judul}</div><div style="color:var(--gray);font-size:10px;">${a.waktu||''} — ${a.lokasi||'–'}</div></div>
+        </div>`;
+      }).join('');
+}
+
+// ============================================================
+//  SURAT
+// ============================================================
+let suratTab = 'biasa';
+let suratFilter = 'semua';
+
+function switchSuratTab(tab) {
+  suratTab = tab;
+  const tbl = document.getElementById('tab-biasa');
+  const tmo = document.getElementById('tab-mundur');
+  tbl.className = tab==='biasa' ? 'tab-btn active-teal' : 'tab-btn';
+  tmo.className = tab==='mundur' ? 'tab-btn active-orange' : 'tab-btn';
+  document.getElementById('mundur-banner').style.display = tab==='mundur' ? 'flex' : 'none';
+
+  const col5 = document.getElementById('surat-col5-head');
+  const col7 = document.getElementById('surat-col7-head');
+  if (tab==='mundur') { col5.textContent='Tgl. Mundur'; col7.textContent='Alasan Mundur'; }
+  else { col5.textContent='Status'; col7.textContent='Disposisi'; }
+
+  document.getElementById('modal-surat-title').textContent = tab==='mundur' ? '🔙 Tambah Surat Mundur' : '📨 Tambah Surat Baru';
+  document.getElementById('modal-surat-hint').style.display = tab==='mundur' ? 'block' : 'none';
+  document.getElementById('field-biasa').style.display = tab==='biasa' ? 'block' : 'none';
+  document.getElementById('field-mundur').style.display = tab==='mundur' ? 'block' : 'none';
+  const sb = document.getElementById('btn-save-surat');
+  sb.className = tab==='mundur' ? 'btn btn-orange' : 'btn btn-primary';
+
+  suratFilter = 'semua';
+  renderSurat();
+}
+
+function setSuratFilter(f) {
+  suratFilter = f;
+  ['semua','masuk','keluar'].forEach(x => {
+    document.getElementById('sf-'+x).className = 'btn btn-sm ' + (f===x ? (suratTab==='mundur'?'btn-orange':'btn-primary') : 'btn-ghost');
+  });
+  renderSurat();
+}
+
+function openSuratModal() {
+  // reset form
+  ['s-nomor','s-perihal','s-dari','s-kepada','s-disposisi','s-alasan'].forEach(id => {
+    const el = document.getElementById(id); if(el) el.value='';
+  });
+  document.getElementById('s-tanggal').value = today();
+  document.getElementById('s-tanggal-mundur').value = '';
+  document.getElementById('s-jenis').value = 'masuk';
+  document.getElementById('s-status').value = 'Baru';
+  openModal('modal-surat');
+}
+
+function saveSurat() {
+  const nomor = document.getElementById('s-nomor').value.trim();
+  const perihal = document.getElementById('s-perihal').value.trim();
+  if (!nomor || !perihal) { alert('Nomor surat dan perihal wajib diisi!'); return; }
+  const obj = {
+    id: genId(), kategori: suratTab,
+    jenis: document.getElementById('s-jenis').value,
+    nomor, perihal,
+    dari: document.getElementById('s-dari').value.trim(),
+    kepada: document.getElementById('s-kepada').value.trim(),
+    tanggal: document.getElementById('s-tanggal').value,
+    createdAt: new Date().toISOString()
+  };
+  if (suratTab === 'biasa') {
+    obj.status = document.getElementById('s-status').value;
+    obj.disposisi = document.getElementById('s-disposisi').value.trim();
+  } else {
+    obj.status = 'Mundur';
+    obj.tanggalMundur = document.getElementById('s-tanggal-mundur').value;
+    obj.alasanMundur = document.getElementById('s-alasan').value.trim();
+  }
+  DB.surat.push(obj);
+  saveDB(); closeModal('modal-surat'); renderSurat();
+  showToast(suratTab==='mundur' ? 'Surat Mundur berhasil disimpan!' : 'Surat berhasil disimpan!');
+}
+
+function deleteSurat(id) {
+  if (!confirm('Hapus surat ini?')) return;
+  DB.surat = DB.surat.filter(s=>s.id!==id);
+  saveDB(); renderSurat(); showToast('Surat dihapus');
+}
+
+function renderSurat() {
+  const biasa = DB.surat.filter(s=>s.kategori!=='mundur');
+  const mundur = DB.surat.filter(s=>s.kategori==='mundur');
+  document.getElementById('count-biasa').textContent = biasa.length;
+  document.getElementById('count-mundur').textContent = mundur.length;
+
+  let list = suratTab==='biasa' ? biasa : mundur;
+  if (suratFilter !== 'semua') list = list.filter(s=>s.jenis===suratFilter);
+  document.getElementById('surat-count-label').textContent = list.length + ' data';
+
+  const isMundur = suratTab==='mundur';
+  const tbody = document.getElementById('surat-tbody');
+  if (list.length===0) {
+    tbody.innerHTML=`<tr><td colspan="8" class="empty-row">Belum ada data</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(s => {
+    const col5 = isMundur
+      ? `<span style="font-size:11px;color:var(--orange);">${fmtDate(s.tanggalMundur)}</span>`
+      : badge(s.status, s.status==='Selesai'?'#2ECC71':s.status==='Proses'?'#F39C12':'#00C9A7');
+    const col7 = isMundur ? (s.alasanMundur||'–') : (s.disposisi||'–');
+    const nomorColor = isMundur ? 'var(--orange)' : 'var(--teal)';
+    return `<tr>
+      <td style="font-weight:700;color:${nomorColor};">${s.nomor}</td>
+      <td>${s.perihal}</td>
+      <td style="color:var(--gray);">${s.jenis==='masuk'?(s.dari||'–'):(s.kepada||'–')}</td>
+      <td>${fmtDate(s.tanggal)}</td>
+      <td>${col5}</td>
+      <td>${badge(s.jenis, s.jenis==='masuk'?'#00C9A7':'#F4C542')}</td>
+      <td style="color:var(--gray);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${col7}">${col7}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteSurat('${s.id}')">Hapus</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ============================================================
+//  ARSIP
+// ============================================================
+function saveArsip() {
+  const kode = document.getElementById('a-kode').value.trim();
+  const nama = document.getElementById('a-nama').value.trim();
+  if (!kode || !nama) { alert('Kode dan nama dokumen wajib diisi!'); return; }
+  DB.arsip.push({
+    id:genId(), kode, nama,
+    kategori: document.getElementById('a-kategori').value,
+    tanggal: document.getElementById('a-tanggal').value,
+    lokasi: document.getElementById('a-lokasi').value,
+    keterangan: document.getElementById('a-ket').value.trim()
+  });
+  saveDB(); closeModal('modal-arsip'); renderArsip(); showToast('Arsip berhasil disimpan!');
+  ['a-kode','a-nama','a-ket'].forEach(id => document.getElementById(id).value='');
+}
+
+function deleteArsip(id) {
+  if (!confirm('Hapus arsip ini?')) return;
+  DB.arsip = DB.arsip.filter(a=>a.id!==id);
+  saveDB(); renderArsip(); showToast('Arsip dihapus');
+}
+
+function renderArsip() {
+  const q = (document.getElementById('arsip-search')?.value||'').toLowerCase();
+  const list = DB.arsip.filter(a => a.nama?.toLowerCase().includes(q) || a.kode?.toLowerCase().includes(q));
+  const tbody = document.getElementById('arsip-tbody');
+  if (list.length===0) { tbody.innerHTML=`<tr><td colspan="7" class="empty-row">Belum ada arsip</td></tr>`; return; }
+  tbody.innerHTML = list.map(a => `<tr>
+    <td style="font-weight:700;color:var(--purple);">${a.kode}</td>
+    <td style="font-weight:600;">${a.nama}</td>
+    <td>${badge(a.kategori,'#A78BFA')}</td>
+    <td>${fmtDate(a.tanggal)}</td>
+    <td style="color:var(--gray);">${a.lokasi||'–'}</td>
+    <td style="color:var(--gray);">${a.keterangan||'–'}</td>
+    <td><button class="btn btn-danger btn-sm" onclick="deleteArsip('${a.id}')">Hapus</button></td>
+  </tr>`).join('');
+}
+
+// ============================================================
+//  INVENTARIS
+// ============================================================
+function saveInventaris() {
+  const kode = document.getElementById('i-kode').value.trim();
+  const nama = document.getElementById('i-nama').value.trim();
+  if (!kode || !nama) { alert('Kode dan nama aset wajib diisi!'); return; }
+  DB.inventaris.push({
+    id:genId(), kode, nama,
+    jumlah: document.getElementById('i-jumlah').value,
+    satuan: document.getElementById('i-satuan').value,
+    kondisi: document.getElementById('i-kondisi').value,
+    lokasi: document.getElementById('i-lokasi').value.trim(),
+    tanggalBeli: document.getElementById('i-tgl').value,
+    keterangan: document.getElementById('i-ket').value.trim(),
+    dipinjam: false, peminjam: ''
+  });
+  saveDB(); closeModal('modal-inventaris'); renderInventaris(); showToast('Aset berhasil ditambahkan!');
+  ['i-kode','i-nama','i-lokasi','i-ket'].forEach(id=>document.getElementById(id).value='');
+}
+
+function togglePinjam(id) {
+  const item = DB.inventaris.find(i=>i.id===id);
+  if (!item) return;
+  if (!item.dipinjam) {
+    const peminjam = prompt('Nama peminjam:');
+    if (!peminjam) return;
+    item.dipinjam = true; item.peminjam = peminjam;
+    showToast('Aset dipinjam oleh ' + peminjam);
+  } else {
+    item.dipinjam = false; item.peminjam = '';
+    showToast('Aset dikembalikan');
+  }
+  saveDB(); renderInventaris();
+}
+
+function deleteInventaris(id) {
+  if (!confirm('Hapus aset ini?')) return;
+  DB.inventaris = DB.inventaris.filter(i=>i.id!==id);
+  saveDB(); renderInventaris(); showToast('Aset dihapus');
+}
+
+function renderInventaris() {
+  const inv = DB.inventaris;
+  document.getElementById('inv-stats').innerHTML = [
+    { label:'Total Aset', val:inv.length, color:'#F97316' },
+    { label:'Dipinjam', val:inv.filter(i=>i.dipinjam).length, color:'#E94560' },
+    { label:'Tersedia', val:inv.filter(i=>!i.dipinjam).length, color:'#2ECC71' },
+    { label:'Kondisi Baik', val:inv.filter(i=>i.kondisi==='Baik').length, color:'#00C9A7' },
+  ].map(s=>`<div class="stat-card" style="border-top:3px solid ${s.color};max-width:160px;">
+    <div class="stat-num" style="color:${s.color};font-size:24px;">${s.val}</div>
+    <div class="stat-label">${s.label}</div>
+  </div>`).join('');
+
+  const tbody = document.getElementById('inv-tbody');
+  if (inv.length===0) { tbody.innerHTML=`<tr><td colspan="7" class="empty-row">Belum ada aset</td></tr>`; return; }
+  tbody.innerHTML = inv.map(a=>{
+    const kondisiColor = a.kondisi==='Baik'?'#2ECC71':a.kondisi==='Rusak'?'#E94560':'#F39C12';
+    return `<tr>
+      <td style="font-weight:700;color:var(--orange);">${a.kode}</td>
+      <td style="font-weight:600;">${a.nama}</td>
+      <td>${a.jumlah} ${a.satuan}</td>
+      <td>${badge(a.kondisi, kondisiColor)}</td>
+      <td style="color:var(--gray);">${a.lokasi||'–'}</td>
+      <td>
+        ${badge(a.dipinjam?'Dipinjam':'Tersedia', a.dipinjam?'#E94560':'#2ECC71')}
+        ${a.dipinjam?`<span style="font-size:10px;color:var(--gray);"> ${a.peminjam}</span>`:''}
+      </td>
+      <td style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button class="btn ${a.dipinjam?'btn-ghost':'btn-gold'} btn-sm" onclick="togglePinjam('${a.id}')">${a.dipinjam?'Kembalikan':'Pinjam'}</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteInventaris('${a.id}')">Hapus</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ============================================================
+//  LOGISTIK
+// ============================================================
+function saveLogistik() {
+  const barang = document.getElementById('l-barang').value.trim();
+  const pengaju = document.getElementById('l-pengaju').value.trim();
+  if (!barang || !pengaju) { alert('Nama barang dan pengaju wajib diisi!'); return; }
+  DB.logistik.push({
+    id:genId(), barang, pengaju,
+    jumlah: document.getElementById('l-jumlah').value,
+    satuan: document.getElementById('l-satuan').value,
+    keperluan: document.getElementById('l-ket').value.trim(),
+    tanggal: document.getElementById('l-tanggal').value,
+    status: 'Menunggu'
+  });
+  saveDB(); closeModal('modal-logistik'); renderLogistik(); showToast('Pengajuan ATK tersimpan!');
+  ['l-barang','l-pengaju','l-ket'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('l-jumlah').value='1';
+}
+
+function approveLogistik(id) {
+  const item = DB.logistik.find(l=>l.id===id);
+  if (item) { item.status='Disetujui'; saveDB(); renderLogistik(); showToast('Pengajuan disetujui!'); }
+}
+
+function deleteLogistik(id) {
+  if (!confirm('Hapus data ini?')) return;
+  DB.logistik = DB.logistik.filter(l=>l.id!==id);
+  saveDB(); renderLogistik(); showToast('Data dihapus');
+}
+
+function renderLogistik() {
+  const tbody = document.getElementById('logistik-tbody');
+  if (DB.logistik.length===0) { tbody.innerHTML=`<tr><td colspan="7" class="empty-row">Belum ada pengajuan</td></tr>`; return; }
+  tbody.innerHTML = DB.logistik.slice().reverse().map(l=>{
+    const sColor = l.status==='Disetujui'?'#2ECC71':l.status==='Ditolak'?'#E94560':'#F39C12';
+    return `<tr>
+      <td style="font-weight:600;">${l.barang}</td>
+      <td>${l.jumlah} ${l.satuan}</td>
+      <td>${l.pengaju}</td>
+      <td style="color:var(--gray);">${l.keperluan||'–'}</td>
+      <td>${fmtDate(l.tanggal)}</td>
+      <td>${badge(l.status, sColor)}</td>
+      <td style="display:flex;gap:5px;flex-wrap:wrap;">
+        ${l.status==='Menunggu'?`<button class="btn btn-primary btn-sm" onclick="approveLogistik('${l.id}')">✓ Setuju</button>`:''}
+        <button class="btn btn-danger btn-sm" onclick="deleteLogistik('${l.id}')">Hapus</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ============================================================
+//  AGENDA
+// ============================================================
+function saveAgenda() {
+  const judul = document.getElementById('ag-judul').value.trim();
+  const tanggal = document.getElementById('ag-tanggal').value;
+  if (!judul || !tanggal) { alert('Judul dan tanggal wajib diisi!'); return; }
+  DB.agenda.push({
+    id:genId(), judul, tanggal,
+    waktu: document.getElementById('ag-waktu').value,
+    lokasi: document.getElementById('ag-lokasi').value.trim(),
+    peserta: document.getElementById('ag-peserta').value.trim(),
+    prioritas: document.getElementById('ag-prioritas').value,
+    keterangan: document.getElementById('ag-ket').value.trim()
+  });
+  DB.agenda.sort((a,b)=>a.tanggal.localeCompare(b.tanggal));
+  saveDB(); closeModal('modal-agenda'); renderAgenda(); showToast('Agenda berhasil disimpan!');
+  ['ag-judul','ag-lokasi','ag-peserta','ag-ket'].forEach(id=>document.getElementById(id).value='');
+}
+
+function deleteAgenda(id) {
+  if (!confirm('Hapus agenda ini?')) return;
+  DB.agenda = DB.agenda.filter(a=>a.id!==id);
+  saveDB(); renderAgenda(); showToast('Agenda dihapus');
+}
+
+function renderAgenda() {
+  const todayStr = today();
+  const container = document.getElementById('agenda-list');
+  if (DB.agenda.length===0) {
+    container.innerHTML='<div class="card" style="text-align:center;padding:40px;color:var(--gray);">Belum ada agenda terjadwal</div>';
+    return;
+  }
+  container.innerHTML = DB.agenda.map(a => {
+    const isPast = a.tanggal < todayStr;
+    const isToday = a.tanggal === todayStr;
+    const borderColor = isToday?'var(--gold)':a.prioritas==='Mendesak'?'var(--danger)':a.prioritas==='Penting'?'var(--orange)':'var(--teal)';
+    const prioColor = a.prioritas==='Mendesak'?'#E94560':a.prioritas==='Penting'?'#F97316':'#8A9BB0';
+    const d = new Date(a.tanggal);
+    return `<div class="agenda-item" style="border-left:4px solid ${borderColor};opacity:${isPast?0.55:1};">
+      <div class="agenda-date-box">
+        <div style="font-size:20px;font-weight:800;color:${isToday?'var(--gold)':'var(--teal)'};">${d.getDate()}</div>
+        <div style="font-size:10px;color:var(--gray);">${d.toLocaleDateString('id-ID',{month:'short'})}</div>
+      </div>
+      <div style="flex:1;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span style="font-weight:700;font-size:14px;">${a.judul}</span>
+          ${isToday?badge('Hari ini','#F4C542'):''}
+          ${badge(a.prioritas, prioColor)}
+        </div>
+        <div style="color:var(--gray);font-size:11px;margin-top:4px;">🕐 ${a.waktu||'–'} · 📍 ${a.lokasi||'–'} · 👥 ${a.peserta||'–'}</div>
+        ${a.keterangan?`<div style="color:var(--gray);font-size:11px;margin-top:2px;">${a.keterangan}</div>`:''}
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="deleteAgenda('${a.id}')">Hapus</button>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+//  PEGAWAI
+// ============================================================
+function savePegawai() {
+  const nip = document.getElementById('p-nip').value.trim();
+  const nama = document.getElementById('p-nama').value.trim();
+  if (!nip || !nama) { alert('NIP dan nama wajib diisi!'); return; }
+  DB.pegawai.push({
+    id:genId(), nip, nama,
+    jabatan: document.getElementById('p-jabatan').value.trim(),
+    divisi: document.getElementById('p-divisi').value.trim(),
+    email: document.getElementById('p-email').value.trim(),
+    telp: document.getElementById('p-telp').value.trim(),
+    status: document.getElementById('p-status').value,
+    tanggalMasuk: document.getElementById('p-tgl').value,
+    color: DIVISI_COLORS[DB.pegawai.length % DIVISI_COLORS.length]
+  });
+  saveDB(); closeModal('modal-pegawai'); renderPegawai(); showToast('Data pegawai tersimpan!');
+  ['p-nip','p-nama','p-jabatan','p-divisi','p-email','p-telp'].forEach(id=>document.getElementById(id).value='');
+}
+
+function deletePegawai(id) {
+  if (!confirm('Hapus data pegawai ini?')) return;
+  DB.pegawai = DB.pegawai.filter(p=>p.id!==id);
+  saveDB(); renderPegawai(); showToast('Data pegawai dihapus');
+}
+
+function renderPegawai() {
+  const q = (document.getElementById('pegawai-search')?.value||'').toLowerCase();
+  const list = DB.pegawai.filter(p=>p.nama?.toLowerCase().includes(q)||p.nip?.toLowerCase().includes(q));
+  const grid = document.getElementById('pegawai-grid');
+  if (list.length===0) {
+    grid.innerHTML='<div class="card" style="text-align:center;padding:40px;color:var(--gray);grid-column:1/-1;">Belum ada data pegawai</div>';
+    return;
+  }
+  grid.innerHTML = list.map(p=>`
+    <div class="pegawai-card">
+      <div style="display:flex;gap:10px;align-items:center;">
+        <div class="avatar" style="background:${p.color||'#00C9A7'};color:#0D1B2A;">${(p.nama||'?').charAt(0).toUpperCase()}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.nama}</div>
+          <div style="color:var(--gray);font-size:11px;">${p.jabatan||'–'}</div>
+        </div>
+        ${badge(p.status, p.status==='Aktif'?'#2ECC71':'#E94560')}
+      </div>
+      <div class="pegawai-info">
+        <div>🏢 ${p.divisi||'–'}</div>
+        <div>🔑 NIP: ${p.nip}</div>
+        <div>📧 ${p.email||'–'}</div>
+        <div>📱 ${p.telp||'–'}</div>
+        ${p.tanggalMasuk?`<div>📅 Masuk: ${fmtDate(p.tanggalMasuk)}</div>`:''}
+      </div>
+      <button class="btn btn-danger btn-sm" style="width:100%;margin-top:10px;" onclick="deletePegawai('${p.id}')">Hapus</button>
+    </div>`).join('');
+}
+
+// ============================================================
+//  BACKUP / RESTORE / EXPORT
+// ============================================================
+function backupData() {
+  const blob = new Blob([JSON.stringify(DB, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'SITA_backup_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  showToast('Backup berhasil didownload!');
+}
+
+function restoreData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed.surat && !parsed.arsip && !parsed.pegawai) throw new Error('Format tidak valid');
+      if (!confirm('Data saat ini akan ditimpa dengan file backup. Lanjutkan?')) return;
+      DB = parsed;
+      saveDB();
+      renderDashboard();
+      showToast('Data berhasil dipulihkan!');
+      event.target.value='';
+    } catch(err) { alert('File backup tidak valid: ' + err.message); }
+  };
+  reader.readAsText(file);
+}
+
+function exportCSV(module) {
+  const data = DB[module];
+  if (!data || data.length===0) { alert('Tidak ada data untuk diekspor.'); return; }
+  const keys = Object.keys(data[0]).filter(k=>k!=='id'&&k!=='color'&&k!=='createdAt');
+  const rows = [keys.join(','), ...data.map(r=>keys.map(k=>{
+    const v = r[k]||''; return '"' + String(v).replace(/"/g,'""') + '"';
+  }).join(','))];
+  const blob = new Blob(['\uFEFF'+rows.join('\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'SITA_' + module + '_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  showToast('Export CSV ' + module + ' berhasil!');
+}
+
+function resetAllData() {
+  if (!confirm('PERINGATAN!\nSeluruh data SITA akan dihapus permanen.\nPastikan sudah backup terlebih dahulu!\n\nLanjutkan?')) return;
+  if (!confirm('Anda yakin ingin mereset semua data?')) return;
+  DB = { surat:[], arsip:[], inventaris:[], logistik:[], agenda:[], pegawai:[] };
+  saveDB(); renderDashboard(); showToast('Semua data telah direset');
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+window.addEventListener('DOMContentLoaded', () => {
+  loadDB();
+  // set today defaults
+  document.getElementById('s-tanggal').value = today();
+  document.getElementById('a-tanggal').value = today();
+  document.getElementById('l-tanggal').value = today();
+  document.getElementById('ag-tanggal').value = today();
+  renderDashboard();
+  setSuratFilter('semua');
+});
+</script>
+</body>
+</html>
